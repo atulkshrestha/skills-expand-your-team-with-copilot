@@ -190,6 +190,36 @@ section h3 {
   justify-content: center;
 }
 
+.activity-card.shared-activity {
+  border: 2px solid var(--primary);
+}
+
+.activity-sharing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.activity-sharing span {
+  font-weight: bold;
+}
+
+.activity-sharing a {
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 15px;
+  padding: 4px 8px;
+  text-decoration: none;
+}
+
+.activity-sharing a:hover,
+.activity-sharing a:focus-visible {
+  background-color: var(--primary);
+  color: var(--primary-text);
+}
+
 /* Activity Tag */
 .activity-tag {
   position: absolute;

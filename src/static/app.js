@@ -40,6 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
+  let sharedActivityName = new URLSearchParams(window.location.search).get("activity");
 
   // Authentication state
   let currentUser = null;
@@ -463,19 +464,68 @@ document.addEventListener("DOMContentLoaded", () => {
           <p>Try adjusting your search or filter criteria</p>
         </div>
       `;
+      if (sharedActivityName !== null) {
+        showMessage("The shared activity could not be found.", "error");
+        sharedActivityName = null;
+      }
       return;
     }
 
     // Display filtered activities
     Object.entries(filteredActivities).forEach(([name, details]) => {
-      renderActivityCard(name, details);
+      const card = renderActivityCard(name, details);
+      if (sharedActivityName === name) {
+        card.classList.add("shared-activity");
+        card.focus();
+        sharedActivityName = null;
+      }
     });
+
+    if (sharedActivityName !== null) {
+      showMessage("The shared activity could not be found.", "error");
+      sharedActivityName = null;
+    }
+  }
+
+  function addSharingLinks(activityCard, name) {
+    const activityUrl = new URL(window.location.pathname, window.location.origin);
+    activityUrl.searchParams.set("activity", name);
+    const message = `Take a look at ${name} at Mergington High School!`;
+    const sharingOptions = [
+      ["WhatsApp", `https://wa.me/?text=${encodeURIComponent(`${message} ${activityUrl.href}`)}`],
+      ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(activityUrl.href)}`],
+      ["X", `https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent(activityUrl.href)}`],
+      ["Email", `mailto:?subject=${encodeURIComponent(name)}&body=${encodeURIComponent(`${message}\n${activityUrl.href}`)}`],
+    ];
+    const sharing = document.createElement("div");
+    sharing.className = "activity-sharing";
+    sharing.setAttribute("role", "group");
+    sharing.setAttribute("aria-label", `Share ${name}`);
+
+    const label = document.createElement("span");
+    label.textContent = "Share:";
+    sharing.appendChild(label);
+
+    sharingOptions.forEach(([service, url]) => {
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = service;
+      link.setAttribute("aria-label", `Share ${name} via ${service}`);
+      if (service !== "Email") {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      sharing.appendChild(link);
+    });
+
+    activityCard.appendChild(sharing);
   }
 
   // Function to render a single activity card
   function renderActivityCard(name, details) {
     const activityCard = document.createElement("div");
     activityCard.className = "activity-card";
+    activityCard.tabIndex = -1;
 
     // Calculate spots and capacity
     const totalSpots = details.max_participants;
@@ -587,7 +637,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    addSharingLinks(activityCard, name);
     activitiesList.appendChild(activityCard);
+    return activityCard;
   }
 
   // Event listeners for search and filter
